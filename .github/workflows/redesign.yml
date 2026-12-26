@@ -1,0 +1,25 @@
+name: Check redesign
+on:
+  push:
+    branches: [redesign/cartoon-studio]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify modules and isolated storage
+        run: |
+          test -s index.html
+          grep -Fq "key: 'maestro-cartoon-v1'" js/storage.js
+          grep -Fq '</html>' index.html
+          for file in js/*.js; do node --input-type=module --check < "$file"; done
+          node -e "import('./js/controls.js')"
+          test -s fonts/Pangolin.woff
+          test -s fonts/Caveat.woff

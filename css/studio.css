@@ -1,0 +1,128 @@
+/* Maestro — screen-printed studio */
+body{background:var(--felt);color:var(--text);overflow:hidden}
+body:after{content:"";position:fixed;inset:0;background-image:var(--grain);pointer-events:none;opacity:.22;mix-blend-mode:overlay;z-index:60}
+#app{position:relative;isolation:isolate}
+#app:has(#library.active):before,#app:has(#library.active):after{
+ content:"";position:fixed;inset:0 0 auto;height:18px;background:conic-gradient(var(--check-pink) 25%,var(--check-paper) 0 50%,var(--check-pink) 0 75%,var(--check-paper) 0) 0 0/18px 18px;z-index:4
+}
+#app:has(#library.active):after{inset:auto 0 0}
+#library{overflow:auto;padding:max(40px,env(safe-area-inset-top)) 4vw max(46px,env(safe-area-inset-bottom));align-items:center}
+.window{width:min(100%,1090px,129vh);position:relative;margin:auto;flex:none;background:linear-gradient(174deg,var(--case-top) 10%,var(--case-mid) 48%,var(--case-bottom) 100%);border:4px solid;border-radius:18px 20px 15px 25px/24px 13px 24px 16px;box-shadow:-10px 11px var(--ink)}
+.topbar{background:var(--blue);border-bottom:4px solid var(--ink)}
+#library .topbar{padding:10px 2.7%;border-radius:13px 15px 0 0/19px 10px 0 0;gap:18px}
+.brand{font:700 clamp(40px,4vw,55px)/.95 var(--brush);color:#fff4cd;text-shadow:-2px 2px var(--ink);transform:rotate(-3deg);letter-spacing:-1px;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+.brand svg{width:1.22em;transform:rotate(-6deg)}
+.midi-pill{font:17px var(--pen);color:var(--text);background:var(--bg);border:2.5px solid;box-shadow:-2px 2px;border-radius:10px 14px 9px 13px;min-height:40px;cursor:pointer;position:relative;overflow:visible;min-width:0}
+.midi-pill .txt{overflow:hidden;text-overflow:ellipsis}
+.midi-pill .dot{width:13px;height:13px;border:2px solid var(--ink);background:#ffca5b}
+.midi-pill.err .dot{background:#ff637c}.midi-pill.on .dot{background:#57da8d}
+.cord{width:124px;position:absolute;top:50%;right:100%;transform:translate(-9px,-50%);pointer-events:none;transition:transform .28s}
+.on .cord{transform:translate(3px,-50%)}
+.lib{padding:clamp(16px,2.5vh,32px) 5% clamp(25px,4.6vh,50px);overflow:visible}
+.lib-head{margin-bottom:clamp(18px,3vh,34px)}
+.lib-head h1{font:700 clamp(40px,4.7vw,60px)/1.1 var(--brush);flex:none;position:relative;transform:rotate(-2deg);margin-right:auto;letter-spacing:-1.4px}
+.lib-head h1 svg{position:absolute;width:132%;left:-1%;top:4%;height:115%;overflow:visible;pointer-events:none}
+.btn,.icon-btn,.toggle,.play,.mini,.btn.ghost{
+ color:var(--text);border:2.5px solid var(--ink);border-radius:10px 13px 9px 12px/14px 9px 11px 8px;box-shadow:var(--shadow);background:var(--bg);cursor:pointer;transition:transform .12s,box-shadow .12s;min-height:44px
+}
+.icon-btn{background:var(--pink);padding:0 10px}
+.icon-btn svg{width:23px;height:23px}
+.btn,.toggle,#backBtn{font:18px var(--pen)}
+.btn.primary,.play{background:var(--accent);color:var(--text)}
+.btn.danger,.error{color:var(--bad)}
+#addSongBtn{font:clamp(19px,2vw,24px) var(--pen);transform:rotate(1deg);min-height:50px;box-shadow:-3px 4px var(--ink);border-width:3px}
+#addSongBtn b{font:700 28px/1 var(--pen)}
+:is(button,.btn):active:not(:disabled):not(.del),#addSongBtn:active{transform:translate(-2px,3px);box-shadow:none;filter:none}
+:focus-visible{outline:3px dashed var(--focus);outline-offset:5px}
+#songGrid{background:var(--paper);border:3px solid;border-radius:15px 10px 16px 11px;box-shadow:-4px 5px;overflow:hidden}
+.card{display:grid;position:relative;grid-template-columns:48px minmax(0,1fr) 180px 68px 92px 48px;grid-template-areas:"art title meta hands prog play" "art author meta hands prog play";align-items:center;gap:3px 16px;padding:17px 22px;cursor:pointer}
+.card+.card{border-top:2px dashed var(--divider)}
+.art{grid-area:art}
+.art svg{display:block;width:100%}
+.card h3{grid-area:title;margin:0;font:26px/1.14 var(--pen);overflow-wrap:anywhere}
+.by{grid-area:author;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.meta{grid-area:meta;font:17px var(--pen)}
+.hands{grid-area:hands;display:flex;gap:4px;justify-content:center}
+.chip{border:2px solid;border-radius:8px;background:var(--right-chip);font:16px var(--pen);padding:2px 6px}
+.chip.L{background:var(--left-chip)}
+.prog{grid-area:prog;text-align:center;font:15px var(--pen);color:var(--muted)}
+.bar{height:8px;border:1px solid;border-radius:4px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:#70ca90}
+.start{grid-area:play;width:44px;height:44px;display:grid;place-items:center;border:2px solid;border-radius:50%;box-shadow:-2px 3px;background:var(--start);justify-self:end}
+.start svg{width:24px}
+.del{position:absolute;left:0;top:50%;transform:translateY(-50%);border:0;min-width:44px;height:44px;background:var(--bg);border-radius:8px;color:var(--danger);cursor:pointer}
+.card:has(.del) .art{visibility:hidden}
+.card:active,.card:hover{background:var(--hover)}
+@media(max-width:960px){
+ .card{grid-template-columns:40px minmax(0,1fr) 65px 85px 46px;grid-template-areas:"art title hands prog play" "art author hands prog play" "art meta hands prog play";column-gap:10px;padding:14px}
+ .meta{font-size:15px}
+}
+@media(max-width:690px){
+ .card{grid-template-columns:1fr auto 44px;grid-template-areas:"title title play" "author author play" "meta meta meta" "hands prog prog";padding:13px 12px;gap:5px}
+ .art{display:none}
+ .hands{justify-content:start}
+ .prog{text-align:right}
+ .card h3{font-size:21px}
+ .by{font-size:13px}
+ .del{left:auto;right:0;top:auto;bottom:0;transform:none}
+ .card:has(.del) .prog{margin-right:44px}
+}
+.pool{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.pool svg{width:100%;height:100%}
+#player{background:var(--deck)}
+#player .topbar{gap:10px}
+.ptitle{background:var(--bg);padding:1px 12px 3px;border:2px solid;border-radius:8px 14px 9px 10px;max-width:620px;margin-right:auto}
+.ptitle b{font:22px/1.15 var(--pen)}
+.ptitle span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.ptitle svg{width:46px;float:right}
+#backBtn{background:var(--accent)}
+.controls{background:transparent;padding-block:11px 13px;gap:10px;border-bottom:3px solid;justify-content:center}
+.play{border-radius:50%}
+.seg,.group{border:2px solid;background:var(--well);box-shadow:-1px 2px}
+.group{padding:2px 4px}
+.seg{padding:2px}
+.seg button{font:16px var(--pen);color:var(--text);padding:0 8px}
+.seg button.on,.toggle.on{background:var(--mint);box-shadow:inset 0 0 0 2px var(--ink);color:var(--text)}
+.seg button[data-v="L"].on{background:var(--left-chip);color:var(--text)}
+.seg button[data-v="R"].on{background:var(--right-chip);color:var(--text)}
+.mini{min-width:36px;min-height:40px;background:var(--key-button);box-shadow:none;border-width:2px}
+.toggle::before{background:#edb599;border:2px solid;box-sizing:border-box;width:12px;height:12px}
+.toggle.on::before{background:#58cc6c}
+#loopBtn{box-shadow:none;border:0}
+#loopBtn.on{background:var(--mint)!important}
+.hud div{color:var(--text);background:var(--readout);border:2px solid;box-shadow:-1px 2px var(--ink)}
+#toast{position:fixed;top:12%;z-index:55;white-space:normal;text-align:center;width:max-content;max-width:90%;box-shadow:-2px 3px}
+.modal{background:#20162c99;padding:12px}
+.sheet{border:3px solid;box-shadow:-6px 7px;border-radius:14px 18px 12px 20px;max-height:90dvh}
+.sheet-head h2{font:700 36px/1 var(--brush)}
+.row{border-top:1.5px dashed var(--divider);flex-wrap:wrap;gap:8px}
+.row select,textarea,.switch{border:2px solid}
+.row select{max-width:min(100%,265px)}
+.row input[type=range]{accent-color:var(--blue);max-width:100%}
+.switch::after{width:22px;height:22px;background:var(--ink)}
+#resultModal .sheet{width:min(510px,100%);animation:print .28s ease-out}
+#resultModal .sheet-head{border-bottom:3px dashed;padding-bottom:14px}
+#resultModal h2.record{color:var(--bad);transform:rotate(-3deg);border:3px double;padding:2px;text-align:center}
+.res-grid div{background:#ffdb9c;border:2px solid}
+.res-grid div:first-child{background:var(--mint)}
+.res-grid div:last-child{background:#ffa6bf}
+.big{font:700 82px var(--brush)}
+.ticket{display:flex;align-items:center;gap:14px;font:23px var(--pen);overflow-wrap:anywhere}
+.ticket svg{width:55px;flex:none}
+@keyframes print{from{transform:translateY(-36px);opacity:.1}}
+@keyframes insertTape{from{transform:translateY(-26px) rotate(3deg)}}
+.active .ptitle{animation:insertTape .26s ease-out}
+
+/* Foreground on bright physical controls stays dark in both themes. */
+.btn.primary,.play,.icon-btn,.mini,.chip,.start,.seg button.on,
+.seg button[data-v].on,.toggle.on,.res-grid div,.res-grid span {color:var(--on-accent)}
+.window,#songGrid,.sheet,.ptitle,.seg,.group,.midi-pill,.hud div {border-color:var(--ink)}
+#songGrid{box-shadow:-4px 5px var(--ink)}
+.sheet{box-shadow:-6px 7px var(--ink)}
+.seg,.group,.midi-pill{box-shadow:-1px 2px var(--ink)}
+.switch:after{background:var(--text)}
+.switch.on:after{background:var(--bg)}
+[data-theme="dark"] .pool{opacity:.35}
+[data-theme="dark"] #handSeg button[data-v="L"]:not(.on):before,
+[data-theme="dark"] #handSeg button[data-v="R"]:not(.on):before{border-color:currentColor}
+.theme-options{flex-wrap:wrap}
