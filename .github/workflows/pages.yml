@@ -1,60 +1,47 @@
-name: Publish Maestro redesign
+name: Publish Maestro and previews
 on:
   workflow_run:
-    workflows: ["Check redesign"]
-    branches: [redesign/cartoon-studio]
+    workflows: ["Check Maestro preview", "Check redesign", "pages build and deployment", "pages-build-deployment"]
     types: [completed]
+  delete:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
+  contents: read
 
 concurrency:
-  group: maestro-redesign
+  group: maestro-pages
   cancel-in-progress: false
 
 jobs:
-  sync:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+  build:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Copy the verified site without executing branch code
-        env:
-          CHECKED_SHA: ${{ github.event.workflow_run.head_sha }}
-        run: |
-          set -eu
-          git fetch --no-tags --depth=1 origin refs/heads/redesign/cartoon-studio
-          revision=$(git rev-parse FETCH_HEAD)
-          if [ -n "$CHECKED_SHA" ] && [ "$revision" != "$CHECKED_SHA" ]; then
-            echo "A newer redesign is awaiting its own check."
-            exit 0
-          fi
-          site=$(mktemp -d)
-          git archive "$revision" -- index.html css js fonts | tar -x -C "$site"
-          test -z "$(find "$site" -type l -print -quit)"
-          grep -Fq "key: 'maestro-cartoon-v1'" "$site/js/storage.js"
-          test -s "$site/js/main.js"
-          test -s "$site/css/base.css"
-          # Keep cached pre-theme modules out of a newer HTML release.
-          sed -Ei "s@([.](css|js))(\"|')@\\1?v=$revision\\3@g" "$site/index.html"
-          sed -Ei "/^import /s@([.]js)(\"|')@\\1?v=$revision\\2@g" "$site"/js/*.js
-          sed -Ei "s@([.]woff)\\)@\\1?v=$revision)@g" "$site"/css/*.css
-          grep -Fq '</html>' "$site/index.html"
-          mkdir -p redesign
-          rsync -a --delete "$site/" redesign/
-          git add -A -- redesign/
-          if ! git diff --cached --quiet; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m "Publish redesign from $revision" -- redesign/
-            git push origin HEAD:main
-          fi
-      # Pushes with GITHUB_TOKEN do not start a branch-based Pages build.
-      - name: Request a Pages rebuild
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Assemble static files from current branch tips
+        run: python3 .github/pages.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
