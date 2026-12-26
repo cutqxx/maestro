@@ -57,80 +57,87 @@ const view = {
   },
   draw() {
     const c = this.c, s = engine.song, W = this.w, H = this.h;
-    if (!W) return;
+    if (!W || !s) return;
+    const hitY = this.hitY, pos = engine.pos;
+    // Keep the starting hint above the roll, clear of every note.
+    const atStart=!engine.playing && !metro.timer && Math.abs(pos-engine.rangeStart())<1e-6;
+    const message=atStart ? (S.mode==='wait' ? 'Сыграйте первую ноту или нажмите ▶︎' :
+      S.mode==='tempo' ? 'Нажмите ▶︎ для отсчёта' : 'Нажмите ▶︎, чтобы послушать') : '';
+    if (message !== this.lastHint) { $('#guide').textContent=message; this.lastHint=message; }
+    if (S.notation && !S.sheetKeys) return;
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     c.fillStyle = COL.roll; c.fillRect(0, 0, W, H);
-    if (!s) return;
-    const hitY = this.hitY, pos = engine.pos;
     const visBeats = Math.max(4, s.mlen * 2) / S.zoom;
     const ppb = hitY / visBeats; this.ppb = ppb;
 
-    // дорожки
-    for (const k of this.keys) {
-      if (k.black) { c.fillStyle = 'rgba(255,255,255,0.025)'; c.fillRect(k.x, 0, k.w, hitY); }
-      else if (k.m % 12 === 0 || k.m % 12 === 5) { c.fillStyle = k.m % 12 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.035)'; c.fillRect(Math.round(k.x), 0, 1, hitY); }
-    }
-    // зона повтора
-    if (engine.loop.on) {
-      const ya = hitY - (engine.rangeStart() - pos) * ppb, yb = hitY - (engine.rangeEnd() - pos) * ppb;
-      const top = Math.max(0, yb), bot = Math.min(hitY, ya);
-      if (bot > top) { c.fillStyle = 'rgba(139,151,255,0.07)'; c.fillRect(0, top, W, bot - top); }
-    }
-    // доли и такты
-    const bl = engine.beatLen();
-    c.fillStyle = 'rgba(255,255,255,0.035)';
-    for (let t = s.pickup + Math.ceil((pos - s.pickup) / bl) * bl; ; t += bl) {
-      const y = hitY - (t - pos) * ppb; if (y < 0) break;
-      if (!isBarStart(s, t)) c.fillRect(0, Math.round(y), W, 1);
-    }
-    c.font = '600 12px -apple-system,system-ui,sans-serif'; c.textBaseline = 'bottom'; c.textAlign = 'left';
-    for (let k = Math.max(1, measureAt(s, Math.max(0, pos))); k <= s.measures + 1; k++) {
-      const y = hitY - (barTime(s, k) - pos) * ppb;
-      if (y < 0) break; if (y > hitY + 0.5) continue;
-      c.fillStyle = 'rgba(255,255,255,0.16)'; c.fillRect(0, Math.round(y), W, 1);
-      if (k <= s.measures) { c.fillStyle = 'rgba(255,255,255,0.45)'; c.fillText(String(k), 6, y - 3); }
-    }
-    // ноты
     const g = S.mode === 'wait' ? engine.groups[engine.gi] : null;
-    const hintG = g && (!engine.playing || pos >= g.t - 0.02) ? g : null;
-    const tMax = pos + visBeats + 0.01;
-    const labelMode = S.labels;
-    for (let i = lowerBound(s.notes, pos - 16); i < s.notes.length; i++) {
-      const n = s.notes[i];
-      if (n.t > tMax) break;
-      if (n.t + n.d < pos - 0.001) continue;
-      const k = this.keyOf[n.midi]; if (!k) continue;
-      const yb = hitY - (n.t - pos) * ppb, yt = yb - n.d * ppb, ybc = Math.min(yb, hitY);
-      if (ybc - yt < 1) continue;
-      const pr = engine.practiced(n);
-      let fill = n.hand === 'L' ? COL.L : COL.R;
-      c.globalAlpha = (pr || S.mode === 'listen') ? 1 : 0.32;
-      if (n.state === 'hit') fill = COL.hit; else if (n.state === 'miss') fill = COL.miss;
-      const pad = Math.min(k.black ? 1 : 2, k.w*.09), x = k.x + pad, w = k.w - pad * 2, h = ybc - yt - 1;
-      rr(c, x, yt, w, h, Math.min(6, w / 3)); c.fillStyle = fill; c.fill();
-      c.lineWidth=Math.min(1.6,w*.15); c.strokeStyle='#321c2a'; c.stroke();
-      if(w>9 && h>26){
-        c.fillStyle='rgba(63,29,42,.62)';
-        const mid=x+w/2;
-        c.fillRect(mid-(n.hand==='L'?3:1),yt+5,2,5);
-        if(n.hand==='L') c.fillRect(mid+1,yt+5,2,5);
+    const hintG = (!S.notation || S.sheetHints) && g && (!engine.playing || pos >= g.t - 0.02) ? g : null;
+    const labelMode = S.notation ? S.sheetLabels : S.labels;
+    const bl = engine.beatLen();
+    if (!S.notation) {
+      // дорожки
+      for (const k of this.keys) {
+        if (k.black) { c.fillStyle = 'rgba(255,255,255,0.025)'; c.fillRect(k.x, 0, k.w, hitY); }
+        else if (k.m % 12 === 0 || k.m % 12 === 5) { c.fillStyle = k.m % 12 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.035)'; c.fillRect(Math.round(k.x), 0, 1, hitY); }
       }
-      if (hintG && hintG.notes.includes(n) && !hintG.got.has(n.midi)) { c.lineWidth = Math.min(2.5,w*.19); c.strokeStyle = '#fff'; c.stroke(); }
-      if (labelMode !== 'none' && w >= 13 && h >= 15) {
-        const lbl = noteName(n.midi, labelMode, false, s.flats);
-        const fs = Math.min(13, Math.max(9, w * (lbl.length > 3 ? 0.3 : 0.42)));
-        c.font = `700 ${fs}px -apple-system,system-ui,sans-serif`; c.textAlign = 'center';
-        const tw = c.measureText(lbl).width;
-        if (tw > w - 2) c.font = `700 ${Math.max(7, fs * (w - 2) / tw)}px -apple-system,system-ui,sans-serif`;
-        c.fillStyle = 'rgba(0,0,0,0.62)'; c.fillText(lbl, x + w / 2, Math.min(yb, hitY) - 4);
+      // зона повтора
+      if (engine.loop.on) {
+        const ya = hitY - (engine.rangeStart() - pos) * ppb, yb = hitY - (engine.rangeEnd() - pos) * ppb;
+        const top = Math.max(0, yb), bot = Math.min(hitY, ya);
+        if (bot > top) { c.fillStyle = 'rgba(139,151,255,0.07)'; c.fillRect(0, top, W, bot - top); }
       }
-      c.globalAlpha = 1;
+      // доли и такты
+      c.fillStyle = 'rgba(255,255,255,0.035)';
+      for (let t = s.pickup + Math.ceil((pos - s.pickup) / bl) * bl; ; t += bl) {
+        const y = hitY - (t - pos) * ppb; if (y < 0) break;
+        if (!isBarStart(s, t)) c.fillRect(0, Math.round(y), W, 1);
+      }
+      c.font = '600 12px -apple-system,system-ui,sans-serif'; c.textBaseline = 'bottom'; c.textAlign = 'left';
+      for (let k = Math.max(1, measureAt(s, Math.max(0, pos))); k <= s.measures + 1; k++) {
+        const y = hitY - (barTime(s, k) - pos) * ppb;
+        if (y < 0) break; if (y > hitY + 0.5) continue;
+        c.fillStyle = 'rgba(255,255,255,0.16)'; c.fillRect(0, Math.round(y), W, 1);
+        if (k <= s.measures) { c.fillStyle = 'rgba(255,255,255,0.45)'; c.fillText(String(k), 6, y - 3); }
+      }
+      // ноты
+      const tMax = pos + visBeats + 0.01;
+      for (let i = lowerBound(s.notes, pos - 16); i < s.notes.length; i++) {
+        const n = s.notes[i];
+        if (n.t > tMax) break;
+        if (n.t + n.d < pos - 0.001) continue;
+        const k = this.keyOf[n.midi]; if (!k) continue;
+        const yb = hitY - (n.t - pos) * ppb, yt = yb - n.d * ppb, ybc = Math.min(yb, hitY);
+        if (ybc - yt < 1) continue;
+        const pr = engine.practiced(n);
+        let fill = n.hand === 'L' ? COL.L : COL.R;
+        c.globalAlpha = (pr || S.mode === 'listen') ? 1 : 0.32;
+        if (n.state === 'hit') fill = COL.hit; else if (n.state === 'miss') fill = COL.miss;
+        const pad = Math.min(k.black ? 1 : 2, k.w*.09), x = k.x + pad, w = k.w - pad * 2, h = ybc - yt - 1;
+        rr(c, x, yt, w, h, Math.min(6, w / 3)); c.fillStyle = fill; c.fill();
+        c.lineWidth=Math.min(1.6,w*.15); c.strokeStyle='#321c2a'; c.stroke();
+        if(w>9 && h>26){
+          c.fillStyle='rgba(63,29,42,.62)';
+          const mid=x+w/2;
+          c.fillRect(mid-(n.hand==='L'?3:1),yt+5,2,5);
+          if(n.hand==='L') c.fillRect(mid+1,yt+5,2,5);
+        }
+        if (hintG && hintG.notes.includes(n) && !hintG.got.has(n.midi)) { c.lineWidth = Math.min(2.5,w*.19); c.strokeStyle = '#fff'; c.stroke(); }
+        if (labelMode !== 'none' && w >= 13 && h >= 15) {
+          const lbl = noteName(n.midi, labelMode, false, s.flats);
+          const fs = Math.min(13, Math.max(9, w * (lbl.length > 3 ? 0.3 : 0.42)));
+          c.font = `700 ${fs}px -apple-system,system-ui,sans-serif`; c.textAlign = 'center';
+          const tw = c.measureText(lbl).width;
+          if (tw > w - 2) c.font = `700 ${Math.max(7, fs * (w - 2) / tw)}px -apple-system,system-ui,sans-serif`;
+          c.fillStyle = 'rgba(0,0,0,0.62)'; c.fillText(lbl, x + w / 2, Math.min(yb, hitY) - 4);
+        }
+        c.globalAlpha = 1;
+      }
+      // линия удара
+      const grd = c.createLinearGradient(0, hitY - 14, 0, hitY);
+      grd.addColorStop(0, 'rgba(139,151,255,0)'); grd.addColorStop(1, 'rgba(139,151,255,0.35)');
+      c.fillStyle = grd; c.fillRect(0, hitY - 14, W, 14);
+      c.fillStyle=COL.strike; c.fillRect(0,hitY-3,W,3);
     }
-    // линия удара
-    const grd = c.createLinearGradient(0, hitY - 14, 0, hitY);
-    grd.addColorStop(0, 'rgba(139,151,255,0)'); grd.addColorStop(1, 'rgba(139,151,255,0.35)');
-    c.fillStyle = grd; c.fillRect(0, hitY - 14, W, 14);
-    c.fillStyle=COL.strike; c.fillRect(0,hitY-3,W,3);
     // клавиатура
     const sounding = new Map(); for (const n of engine.active) sounding.set(n.midi, n.hand);
     const keyFill = (k) => {
@@ -189,11 +196,7 @@ const view = {
       c.fillStyle = 'rgba(255,255,255,0.85)'; c.fillText(String(left), W / 2, hitY / 2);
       c.textBaseline = 'bottom';
     }
-    // Keep the starting hint above the roll, clear of every note.
-    const atStart=!engine.playing && !metro.timer && Math.abs(pos-engine.rangeStart())<1e-6;
-    const message=atStart ? (S.mode==='wait' ? 'Сыграйте первую ноту или нажмите ▶︎' :
-      S.mode==='tempo' ? 'Нажмите ▶︎ для отсчёта' : 'Нажмите ▶︎, чтобы послушать') : '';
-    if (message !== this.lastHint) { $('#guide').textContent=message; this.lastHint=message; }
+
   }
 };
 

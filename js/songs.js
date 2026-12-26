@@ -9,7 +9,7 @@
    ===================================================================== */
 const BUILTIN_SONGS = [
   {
-    id: 'bad-habit', title: 'Bad Habit', composer: 'Steve Lacy · арр. Jiri van den Assem', bpm: 83, time: '4/4',
+    id: 'bad-habit', title: 'Bad Habit', composer: 'Steve Lacy · арр. Jiri van den Assem', bpm: 83, fifths: -4, time: '4/4',
     right: `r/8 Ab5/8 C6 Db6 Eb6 Db6 G4/8 G4/16 Ab4/16~ |
             Ab4/8 Eb4 C5 Db5 Eb5/4 r/4 |
             r/8 Ab4/8 C5 Db5 Eb5 Db5 G4/8 G4/16 Ab4/16~ |

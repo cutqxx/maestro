@@ -21,7 +21,7 @@ function parseVoice(str, hand, out, errors) {
     if (pitches.some(p => p == null)) { errors.push(`${hand === 'L' ? 'Левая' : 'Правая'}: неизвестная нота «${tok}»`); t += dur; continue; }
     for (const p of pitches) {
       const open = ties.get(p);
-      if (open) { open.d += dur; if (!m[5]) ties.delete(p); continue; }
+      if (open) { (open.splits ??= []).push(t); open.d += dur; if (!m[5]) ties.delete(p); continue; }
       const n = { midi: p, t, d: dur, hand };
       out.push(n);
       if (m[5]) ties.set(p, n);
@@ -54,6 +54,7 @@ function buildSong(def) {
   let min = 127, max = 0;
   for (const n of notes) { min = Math.min(min, n.midi); max = Math.max(max, n.midi); }
   return {
+    hasOriginal: !!def.hasOriginal, fifths: clamp(Math.trunc(+def.fifths || 0), -7, 7),
     id: def.id, title: def.title || 'Без названия', composer: def.composer || '',
     bpm: +def.bpm || 80, time, mlen, pickup, notes, measures,
     end: pickup + measures * mlen, min, max,

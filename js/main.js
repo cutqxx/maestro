@@ -1,3 +1,4 @@
+import { bindSheet, drawSheet } from './sheet.js';
 import { initTheme } from './theme.js';
 import { metro, connectAudio } from './audio.js';
 import { midi, connectMidi } from './midi.js';
@@ -27,6 +28,7 @@ connectEngine({ ui });
 loadSongs();
 view.init();
 bind();
+bindSheet();
 ui.renderLibrary();
 ui.updateMidi();
 midi.init();
@@ -35,7 +37,7 @@ function frame(ts) {
   const dt = Math.max(0, (ts - lastTs) / 1000); lastTs = ts;
   engine.tick(dt);
   metro.sync();
-  if (ui.inPlayer()) view.draw();
+  if (ui.inPlayer()) { view.draw(); drawSheet(); }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

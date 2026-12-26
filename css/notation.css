@@ -1,0 +1,40 @@
+#notation {
+  position:absolute; inset:0; background:#fffcf2; color:#352932;
+  display:flex; flex-direction:column; font:16px var(--pen);
+}
+#notation[hidden], #sheetCount[hidden] {display:none}
+.paperTools {
+  display:flex; align-items:center; gap:8px; padding:4px 14px;
+  background:var(--panel); color:var(--text); border-bottom:2px solid var(--ink)
+}
+.paperTools button {
+  font:inherit; background:transparent; border:1.5px solid transparent;
+  border-radius:10px; min-height:36px; min-width:38px; padding:0 10px; color:inherit
+}
+.paperTools button:not(:disabled) {border-color:var(--ink); background:var(--well)}
+.paperTools button[aria-pressed=true] {background:var(--mint);color:var(--on-accent)}
+.paperTools button:disabled {opacity:.35}
+#pageBack,#pageNext {font:24px system-ui}
+#pageNumber {min-width:50px;text-align:center}
+#scoreSource {flex:1; font-size:14px; padding-left:6px}
+#paperWindow {position:relative;flex:1;overflow:hidden}
+#paper,#bars,#readHead,.paperBar,.pitchName {position:absolute}
+#paper,#bars {top:0;left:0;width:100%;transform-origin:top center}
+#engraving svg {display:block}
+#readHead {
+  pointer-events:none; background:#2c927832; width:18px; margin-left:-9px;
+  border:solid #16745f; border-width:0 2px; border-radius:4px
+}
+.paperBar {padding:0; border:0; background:none; border-radius:5px}
+.paperBar.chosen {background:#f7b82830;box-shadow:inset 0 -3px #d5a134}
+.paperBar.anchor {background:#ffcf5477}
+.paperBar span {position:absolute;top:0;left:3px;font:600 12px system-ui;color:#796351}
+.pitchName {transform:translateX(-50%);font:600 11px system-ui;color:#236556;pointer-events:none}
+#sheetCount {position:absolute;inset:0;display:grid;place-items:center;background:#fffcf277;font:700 88px var(--pen)}
+@media(max-width:680px) {
+  #player .ptitle {display:none}
+  #player .topbar {justify-content:space-between; gap:3px}
+  #displayMode button,.paperTools button {font-size:13px;padding-inline:4px}
+  .paperTools {gap:3px;padding-inline:5px}
+  #scoreSource {font-size:10px;padding:0}
+}

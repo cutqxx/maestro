@@ -1,3 +1,4 @@
+import { saveOriginal } from './originals.js';
 import { $, $$, clamp } from './utils.js';
 import { applyTheme } from './theme.js';
 import { buildSong, barTime, measureAt } from './score.js';
@@ -125,14 +126,24 @@ function bind() {
       const buf = await f.arrayBuffer();
       const head = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
       const sig = String.fromCharCode(...head);
-      let def;
+      let def, xml;
       if (sig === 'MThd') def = parseMidiFile(buf);
-      else if (head[0] === 0x50 && head[1] === 0x4b) def = parseMusicXML(await unzipMusicXML(buf));
-      else def = parseMusicXML(new TextDecoder().decode(buf));
+      else {
+        xml = head[0] === 0x50 && head[1] === 0x4b ? await unzipMusicXML(buf) : new TextDecoder().decode(buf);
+        def = parseMusicXML(xml);
+      }
       if (def.title === 'Без названия' || def.title === 'MIDI-файл') def.title = f.name.replace(/\.[^.]+$/, '');
       const s = buildSong(def);
       if (s.errors.length) throw new Error(s.errors.join('\n'));
+      if (xml) {
+        def.id = crypto.randomUUID?.() || 'xml-' + crypto.getRandomValues(new Uint32Array(4)).join('-');
+        try { await saveOriginal(def.id, xml); def.hasOriginal = true; }
+        catch { def.hasOriginal = false; }
+      }
       addImported(def);
+      if (xml && !def.hasOriginal) {
+        closeModal('addModal'); ui.toast('Песня добавлена без оригинала. Ноты будут построены автоматически.'); return;
+      }
       closeModal('addModal'); ui.toast(`«${def.title}» добавлена`);
     } catch (ex) { err.textContent = ex.message || String(ex); }
   };

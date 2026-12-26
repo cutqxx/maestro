@@ -9,7 +9,7 @@ function parseMidiFile(buf) {
   if (str(4) !== 'MThd') throw new Error('Это не MIDI-файл');
   const hlen = u32(); u16(); const ntr = u16(); const div = u16(); p = 8 + hlen;
   if (div & 0x8000) throw new Error('Этот MIDI-файл использует SMPTE-тайминг — не поддерживается');
-  let tempo = null, ts = null, name = '';
+  let fifths = 0, tempo = null, ts = null, name = '';
   const tracks = [];
   for (let ti = 0; ti < ntr && p + 8 <= buf.byteLength; ti++) {
     const id = str(4); const len = u32(); const end = Math.min(p + len, buf.byteLength);
@@ -21,7 +21,8 @@ function parseMidiFile(buf) {
       const b = dv.getUint8(p);
       if (b === 0xFF) {
         p++; const type = dv.getUint8(p++); const l = vlq();
-        if (type === 0x51 && tempo == null) tempo = 60000000 / ((dv.getUint8(p) << 16) | (dv.getUint8(p + 1) << 8) | dv.getUint8(p + 2));
+        if (type === 0x59 && l >= 2) fifths = dv.getInt8(p);
+        else if (type === 0x51 && tempo == null) tempo = 60000000 / ((dv.getUint8(p) << 16) | (dv.getUint8(p + 1) << 8) | dv.getUint8(p + 2));
         else if (type === 0x58 && !ts) ts = [dv.getUint8(p), 2 ** dv.getUint8(p + 1)];
         else if (type === 0x03 && !name && ti === 0) { let s = ''; for (let i = 0; i < l; i++) s += String.fromCharCode(dv.getUint8(p + i)); name = s.trim(); }
         p += l; continue;
@@ -54,7 +55,7 @@ function parseMidiFile(buf) {
   }
   const q = v => Math.round(v / div * 96) / 96;
   return {
-    title: name || 'MIDI-файл', composer: '', bpm: Math.round(tempo || 100),
+    fifths, flats: fifths < 0, title: name || 'MIDI-файл', composer: '', bpm: Math.round(tempo || 100),
     time: ts ? ts.join('/') : '4/4', pickup: 0,
     notes: out.map(([m, t, d, h]) => [m, q(t), Math.max(1 / 96, q(d)), h])
   };
@@ -159,7 +160,7 @@ function parseMusicXML(text) {
   if (!notes.length) throw new Error('В файле не нашлось нот');
   const q = v => Math.round(v * 96) / 96;
   return {
-    title, composer, flats: fifths < 0, bpm: Math.round(bpm || 90), time: (time || [4, 4]).join('/'), pickup: q(pickup),
+    title, composer, fifths, flats: fifths < 0, bpm: Math.round(bpm || 90), time: (time || [4, 4]).join('/'), pickup: q(pickup),
     notes: notes.map(([m, t, d, h]) => [m, q(t), Math.max(1 / 96, q(d)), h])
   };
 }

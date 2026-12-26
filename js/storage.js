@@ -1,5 +1,6 @@
 /* ===================== хранилище ===================== */
 const DEFAULTS = {
+  notation: false, sheetKeys: false, sheetHints: false, sheetColors: false, sheetLabels: 'none', sheetZoom: 1,
   theme: 'auto',
   mode: 'wait', hands: 'both', labels: 'ru', range: 'auto', zoom: 1, otherHand: true, countIn: true,
   autoSpeed: false, mySound: false, volume: 0.7, latency: 0, metronome: false, midiInput: 'all',

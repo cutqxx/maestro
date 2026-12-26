@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="./css/base.css">
 <link rel="stylesheet" href="./css/studio.css">
 <link rel="stylesheet" href="./css/layout.css">
+<link rel="stylesheet" href="./css/notation.css">
 </head>
 <body>
 <div id="app">
@@ -59,6 +60,9 @@
   <section id="player" class="screen">
     <header class="topbar">
       <button class="icon-btn" id="backBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Песни</button>
+      <div class="seg" id="displayMode" role="group" aria-label="Вид тренировки">
+        <button id="rollMode">Полоски</button><button id="sheetMode">Ноты</button>
+      </div>
       <div class="ptitle"><span class="cover"></span><b id="pTitle"></b><span id="pMeta"></span></div>
       <button class="midi-pill" data-midi title="Настройки MIDI"><span class="dot"></span><span class="txt">MIDI…</span></button>
       <button class="icon-btn" id="settingsBtn" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -105,6 +109,20 @@
       </div>
     <div class="stage" id="stage">
       <canvas id="cv"></canvas>
+      <section id="notation" hidden aria-label="Нотный лист">
+        <div class="paperTools">
+          <button id="pickLoop">Выбрать такты</button>
+          <span id="scoreSource"></span>
+          <button id="sheetKeyboard" aria-pressed="false">Клавиши</button>
+          <button id="pageBack" aria-label="Предыдущая страница">‹</button>
+          <span id="pageNumber"></span>
+          <button id="pageNext" aria-label="Следующая страница">›</button>
+        </div>
+        <div id="paperWindow">
+          <div id="paper"><div id="engraving"></div><div id="bars"></div><div id="readHead"></div></div>
+          <div id="sheetCount" hidden></div>
+        </div>
+      </section>
 
       
     </div>
@@ -144,6 +162,11 @@
         <button data-v="dark">Тёмная</button>
       </div>
     </div>
+    <div class="row"><div class="t">Подписи на нотном листе</div>
+      <div class="seg" data-set="sheetLabels"><button data-v="none">Нет</button><button data-v="ru">До Ре Ми</button><button data-v="en">C D E</button></div></div>
+    <div class="row"><div class="t">Цвета рук на нотном листе</div><button class="switch" data-set="sheetColors"></button></div>
+    <div class="row"><div class="t">Подсвечивать нужные клавиши<small>В режиме «Ноты» при ожидании</small></div><button class="switch" data-set="sheetHints"></button></div>
+    <div class="row"><div class="t">Масштаб нотного листа</div><input type="range" min="0.7" max="1.4" step="0.1" data-set="sheetZoom"></div>
     <div class="row"><div class="t">Названия нот<small>На падающих нотах и клавишах</small></div>
       <div class="seg" data-set="labels"><button data-v="none">Нет</button><button data-v="ru">До Ре Ми</button><button data-v="en">C D E</button></div></div>
     <div class="row"><div class="t">Клавиатура на экране</div>

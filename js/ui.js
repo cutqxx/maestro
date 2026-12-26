@@ -1,3 +1,4 @@
+import { removeOriginal } from './originals.js';
 import { $, $$, plural } from './utils.js';
 import { measureAt } from './score.js';
 import { store, S } from './storage.js';
@@ -55,6 +56,7 @@ const ui = {
           e.stopPropagation();
           if (!del.dataset.armed) { del.dataset.armed = '1'; del.textContent = 'Удалить?'; del.style.width = 'auto'; del.style.color = 'var(--danger)'; setTimeout(() => { del.dataset.armed = ''; del.textContent = '✕'; del.style.color = ''; }, 2500); return; }
           store.data.imported = store.data.imported.filter(d => d.id !== s.id);
+          if (s.hasOriginal) removeOriginal(s.id).catch(() => {});
           delete store.data.progress[s.id]; store.save(); loadSongs(); this.renderLibrary();
         };
         card.appendChild(del);
