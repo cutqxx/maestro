@@ -1,3 +1,4 @@
+import { initTheme } from './theme.js';
 import { metro, connectAudio } from './audio.js';
 import { midi, connectMidi } from './midi.js';
 import { engine, connectEngine } from './engine.js';
@@ -19,6 +20,7 @@ import { bind } from './controls.js';
   ctx.putImageData(noise,0,0);
   document.body.style.setProperty('--grain','url('+tile.toDataURL()+')');
 })();
+initTheme();
 connectAudio({ midi, engine, ui });
 connectMidi({ ui });
 connectEngine({ ui });

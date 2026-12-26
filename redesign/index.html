@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#377c60">
 <title>Maestro — разучивание песен</title>
 <meta name="claude:search" content="Тренажёр для разучивания песен на фортепиано с MIDI-клавиатурой, рассчитанный на iPad. Ноты падают на экранную клавиатуру, как в Synthesia; есть режим ожидания, игра в темпе, выбор руки, повтор тактов, метроном и прогресс. Песни добавляются кодом, MusicXML или MIDI-файлом.">
+<link rel="stylesheet" href="./css/tokens.css">
 <link rel="stylesheet" href="./css/base.css">
 <link rel="stylesheet" href="./css/studio.css">
 <link rel="stylesheet" href="./css/layout.css">
@@ -136,6 +137,13 @@
 <div class="modal" id="settingsModal">
   <div class="sheet">
     <div class="sheet-head"><h2>Настройки</h2><button class="icon-btn" data-close>✕</button></div>
+    <div class="row"><div class="t">Тема</div>
+      <div class="seg theme-options" data-set="theme" role="group" aria-label="Тема">
+        <button data-v="auto">Как в системе</button>
+        <button data-v="light">Светлая</button>
+        <button data-v="dark">Тёмная</button>
+      </div>
+    </div>
     <div class="row"><div class="t">Названия нот<small>На падающих нотах и клавишах</small></div>
       <div class="seg" data-set="labels"><button data-v="none">Нет</button><button data-v="ru">До Ре Ми</button><button data-v="en">C D E</button></div></div>
     <div class="row"><div class="t">Клавиатура на экране</div>

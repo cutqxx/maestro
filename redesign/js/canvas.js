@@ -1,4 +1,5 @@
-import { $, clamp, isBlack, COL, noteName, lowerBound } from './utils.js';
+import { palette as COL } from './theme.js';
+import { $, clamp, isBlack, noteName, lowerBound } from './utils.js';
 import { barTime, measureAt, isBarStart } from './score.js';
 import { S } from './storage.js';
 import { metro } from './audio.js';
@@ -58,7 +59,7 @@ const view = {
     const c = this.c, s = engine.song, W = this.w, H = this.h;
     if (!W) return;
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    c.fillStyle = '#203354'; c.fillRect(0, 0, W, H);
+    c.fillStyle = COL.roll; c.fillRect(0, 0, W, H);
     if (!s) return;
     const hitY = this.hitY, pos = engine.pos;
     const visBeats = Math.max(4, s.mlen * 2) / S.zoom;
@@ -104,7 +105,7 @@ const view = {
       const pr = engine.practiced(n);
       let fill = n.hand === 'L' ? COL.L : COL.R;
       c.globalAlpha = (pr || S.mode === 'listen') ? 1 : 0.32;
-      if (n.state === 'hit') fill = COL.ok; else if (n.state === 'miss') fill = COL.miss;
+      if (n.state === 'hit') fill = COL.hit; else if (n.state === 'miss') fill = COL.miss;
       const pad = Math.min(k.black ? 1 : 2, k.w*.09), x = k.x + pad, w = k.w - pad * 2, h = ybc - yt - 1;
       rr(c, x, yt, w, h, Math.min(6, w / 3)); c.fillStyle = fill; c.fill();
       c.lineWidth=Math.min(1.6,w*.15); c.strokeStyle='#321c2a'; c.stroke();
@@ -129,12 +130,12 @@ const view = {
     const grd = c.createLinearGradient(0, hitY - 14, 0, hitY);
     grd.addColorStop(0, 'rgba(139,151,255,0)'); grd.addColorStop(1, 'rgba(139,151,255,0.35)');
     c.fillStyle = grd; c.fillRect(0, hitY - 14, W, 14);
-    c.fillStyle='#ff94ad'; c.fillRect(0,hitY-3,W,3);
+    c.fillStyle=COL.strike; c.fillRect(0,hitY-3,W,3);
     // клавиатура
     const sounding = new Map(); for (const n of engine.active) sounding.set(n.midi, n.hand);
     const keyFill = (k) => {
       const st = input.held.get(k.m);
-      if (st) return st === 'ok' ? COL.ok : st === 'bad' ? COL.bad : COL.free;
+      if (st) return st === 'ok' ? COL.hit : st === 'bad' ? COL.wrong : COL.free;
       if (hintG && hintG.need.has(k.m) && !hintG.got.has(k.m)) return hintG.notes.find(n => n.midi === k.m).hand === 'L' ? COL.L : COL.R;
       if (sounding.has(k.m)) return sounding.get(k.m) === 'L' ? '#f8c98f' : '#9fd8f7';
       return null;
@@ -145,7 +146,7 @@ const view = {
       if (k.black) continue;
       const f = keyFill(k);
       rr(c, k.x + 0.75, hitY + 1, k.w - 1.5, kh - 2, Math.min(5, k.w / 5));
-      c.fillStyle = f || '#fff1cd'; c.fill();
+      c.fillStyle = f || COL.ivory; c.fill();
       if (!f) { c.fillStyle = 'rgba(0,0,0,0.08)'; c.fillRect(k.x + 0.75, hitY + 1, k.w - 1.5, 5); }
       c.lineWidth=1; c.strokeStyle='#361d2c'; c.stroke();
       c.fillStyle='rgba(89,37,45,.24)'; c.fillRect(k.x+2,H-6,k.w-4,4);
@@ -160,7 +161,7 @@ const view = {
       if (!k.black) continue;
       const f = keyFill(k), bh = kh * 0.62;
       rr(c, k.x, hitY, k.w, bh, Math.min(4, k.w / 4));
-      c.fillStyle = f || '#442b39'; c.fill();
+      c.fillStyle = f || COL.ebony; c.fill();
       c.strokeStyle='#231421'; c.lineWidth=1.6; c.stroke();
       if (!f) { c.fillStyle = 'rgba(255,255,255,0.22)'; c.fillRect(k.x + 2, hitY + bh - 8, k.w - 4, 4); }
     }

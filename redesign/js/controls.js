@@ -1,4 +1,5 @@
 import { $, $$, clamp } from './utils.js';
+import { applyTheme } from './theme.js';
 import { buildSong, barTime, measureAt } from './score.js';
 import { parseMidiFile, unzipMusicXML, parseMusicXML } from './imports.js';
 import { store, S, saveSettings } from './storage.js';
@@ -199,10 +200,12 @@ function syncSettingsUI() {
     else if (el.classList.contains('switch')) el.classList.toggle('on', !!S[key]);
     else el.value = S[key];
   });
+  $$('.theme-options button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.theme)));
   $('#latVal').textContent = S.latency;
   $('#midiChanSelect').value = S.midiChannel;
 }
 function applySetting(key) {
+  if (key === 'theme') applyTheme();
   saveSettings(); syncSettingsUI();
   if (key === 'range') view.layoutKeys();
   if (key === 'volume') audio.setVolume(S.volume);

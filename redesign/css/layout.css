@@ -61,7 +61,7 @@ body:has(#player.active):after{display:none}
 .ptitle{position:relative;padding-left:62px}
 .cover{position:absolute;top:0;bottom:0;left:8px;display:grid;place-items:center}
 .cover svg{transform:rotate(-8deg);width:43px}
-.hud{position:static;flex:none;background:#203354;align-items:center;padding:6px 12px;gap:7px;justify-content:flex-end;border-bottom:1px solid #ffffff38}
+.hud{position:static;flex:none;background:var(--roll);align-items:center;padding:6px 12px;gap:7px;justify-content:flex-end;border-bottom:1px solid #ffffff38}
 .hud div{padding:3px 9px;box-shadow:none;border-radius:8px;font-weight:500}
 #guide{color:#ffefca;font:17px var(--pen);margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #guide:before{content:"↳ ";color:#ff93b7}
