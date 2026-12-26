@@ -1,4 +1,4 @@
-import { S } from './storage.js';
+import { S } from './storage.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
 
 // Cache resolved CSS colors outside the animation loop.
 export const palette = {};

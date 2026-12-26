@@ -1,4 +1,4 @@
-import { STEP } from './utils.js';
+import { STEP } from './utils.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
 
 /* ===================== импорт MIDI ===================== */
 function parseMidiFile(buf) {

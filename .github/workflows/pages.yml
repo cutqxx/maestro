@@ -39,6 +39,10 @@ jobs:
           grep -Fq "key: 'maestro-cartoon-v1'" "$site/js/storage.js"
           test -s "$site/js/main.js"
           test -s "$site/css/base.css"
+          # Keep cached pre-theme modules out of a newer HTML release.
+          sed -Ei "s@([.](css|js))(\"|')@\\1?v=$revision\\3@g" "$site/index.html"
+          sed -Ei "/^import /s@([.]js)(\"|')@\\1?v=$revision\\2@g" "$site"/js/*.js
+          sed -Ei "s@([.]woff)\\)@\\1?v=$revision)@g" "$site"/css/*.css
           grep -Fq '</html>' "$site/index.html"
           mkdir -p redesign
           rsync -a --delete "$site/" redesign/

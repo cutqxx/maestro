@@ -1,10 +1,10 @@
-import { palette as COL } from './theme.js';
-import { $, clamp, isBlack, noteName, lowerBound } from './utils.js';
-import { barTime, measureAt, isBarStart } from './score.js';
-import { S } from './storage.js';
-import { metro } from './audio.js';
-import { input } from './midi.js';
-import { engine } from './engine.js';
+import { palette as COL } from './theme.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { $, clamp, isBlack, noteName, lowerBound } from './utils.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { barTime, measureAt, isBarStart } from './score.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { S } from './storage.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { metro } from './audio.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { input } from './midi.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { engine } from './engine.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
 
 /* ===================== отрисовка ===================== */
 function rr(c, x, y, w, h, r) {

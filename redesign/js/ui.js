@@ -1,12 +1,12 @@
-import { $, $$, plural } from './utils.js';
-import { measureAt } from './score.js';
-import { store, S } from './storage.js';
-import { audio } from './audio.js';
-import { midi } from './midi.js';
-import { engine } from './engine.js';
-import { view } from './canvas.js';
-import { ICON, SONGS, loadSongs } from './library.js';
-import { sticker } from './art.js';
+import { $, $$, plural } from './utils.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { measureAt } from './score.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { store, S } from './storage.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { audio } from './audio.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { midi } from './midi.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { engine } from './engine.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { view } from './canvas.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { ICON, SONGS, loadSongs } from './library.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { sticker } from './art.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
 
 const ui = {
   screen: 'library',

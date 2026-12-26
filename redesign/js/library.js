@@ -1,6 +1,6 @@
-import { BUILTIN_SONGS } from './songs.js';
-import { buildSong } from './score.js';
-import { store } from './storage.js';
+import { BUILTIN_SONGS } from './songs.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { buildSong } from './score.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { store } from './storage.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
 
 /* ===================== интерфейс ===================== */
 const ICON = {

@@ -1,5 +1,5 @@
-@font-face{font-family:Pangolin;font-weight:400;src:url(../fonts/Pangolin.woff) format("woff");font-display:swap}
-@font-face{font-family:Caveat;font-weight:700;src:url(../fonts/Caveat.woff) format("woff");font-display:swap}
+@font-face{font-family:Pangolin;font-weight:400;src:url(../fonts/Pangolin.woff?v=a4165e6920a9b724de48b09867610e221d87ee41) format("woff");font-display:swap}
+@font-face{font-family:Caveat;font-weight:700;src:url(../fonts/Caveat.woff?v=a4165e6920a9b724de48b09867610e221d87ee41) format("woff");font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
   font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;

@@ -1,4 +1,4 @@
-import { BUILTIN_SONGS } from './songs.js';
+import { BUILTIN_SONGS } from './songs.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
 
 const sleeves = [
   ['#ff8fab','#ff708c','#ffb560','#ffdf87',

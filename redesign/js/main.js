@@ -1,11 +1,11 @@
-import { initTheme } from './theme.js';
-import { metro, connectAudio } from './audio.js';
-import { midi, connectMidi } from './midi.js';
-import { engine, connectEngine } from './engine.js';
-import { view } from './canvas.js';
-import { loadSongs } from './library.js';
-import { ui } from './ui.js';
-import { bind } from './controls.js';
+import { initTheme } from './theme.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { metro, connectAudio } from './audio.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { midi, connectMidi } from './midi.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { engine, connectEngine } from './engine.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { view } from './canvas.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { loadSongs } from './library.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { ui } from './ui.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { bind } from './controls.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
 
 /* ===================== старт ===================== */
 // One static paper texture shared by all painted surfaces.

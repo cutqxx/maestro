@@ -1,14 +1,14 @@
-import { $, $$, clamp } from './utils.js';
-import { applyTheme } from './theme.js';
-import { buildSong, barTime, measureAt } from './score.js';
-import { parseMidiFile, unzipMusicXML, parseMusicXML } from './imports.js';
-import { store, S, saveSettings } from './storage.js';
-import { audio } from './audio.js';
-import { input, midi } from './midi.js';
-import { engine } from './engine.js';
-import { view } from './canvas.js';
-import { SONGS, loadSongs } from './library.js';
-import { ui, openModal, closeModal } from './ui.js';
+import { $, $$, clamp } from './utils.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { applyTheme } from './theme.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { buildSong, barTime, measureAt } from './score.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { parseMidiFile, unzipMusicXML, parseMusicXML } from './imports.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { store, S, saveSettings } from './storage.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { audio } from './audio.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { input, midi } from './midi.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { engine } from './engine.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { view } from './canvas.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { SONGS, loadSongs } from './library.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { ui, openModal, closeModal } from './ui.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
 
 /* ===================== привязка событий ===================== */
 function bind() {

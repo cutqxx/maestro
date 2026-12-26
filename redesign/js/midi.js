@@ -1,6 +1,6 @@
-import { S } from './storage.js';
-import { audio } from './audio.js';
-import { engine } from './engine.js';
+import { S } from './storage.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { audio } from './audio.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { engine } from './engine.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
 
 let ui;
 export function connectMidi(services) {

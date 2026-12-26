@@ -1,7 +1,7 @@
-import { clamp, WIN_SEC, lowerBound } from './utils.js';
-import { barTime, measureAt, isBarStart } from './score.js';
-import { store, S, progressOf } from './storage.js';
-import { audio } from './audio.js';
+import { clamp, WIN_SEC, lowerBound } from './utils.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { barTime, measureAt, isBarStart } from './score.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { store, S, progressOf } from './storage.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
+import { audio } from './audio.js?v=a4165e6920a9b724de48b09867610e221d87ee41';
 
 let ui;
 export function connectEngine(services) {
