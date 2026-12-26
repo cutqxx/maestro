@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Copy the verified HTML without executing branch code
+      - name: Copy the verified site without executing branch code
         env:
           CHECKED_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
@@ -33,15 +33,20 @@ jobs:
             echo "A newer redesign is awaiting its own check."
             exit 0
           fi
+          site=$(mktemp -d)
+          git archive "$revision" -- index.html css js fonts | tar -x -C "$site"
+          test -z "$(find "$site" -type l -print -quit)"
+          grep -Fq "key: 'maestro-cartoon-v1'" "$site/js/storage.js"
+          test -s "$site/js/main.js"
+          test -s "$site/css/base.css"
+          grep -Fq '</html>' "$site/index.html"
           mkdir -p redesign
-          git show "$revision:index.html" > redesign/index.html
-          grep -Fq "key: 'maestro-cartoon-v1'" redesign/index.html
-          grep -Fq '</html>' redesign/index.html
-          git add -- redesign/index.html
+          rsync -a --delete "$site/" redesign/
+          git add -A -- redesign/
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m "Publish redesign from $revision" -- redesign/index.html
+            git commit -m "Publish redesign from $revision" -- redesign/
             git push origin HEAD:main
           fi
       # Pushes with GITHUB_TOKEN do not start a branch-based Pages build.
