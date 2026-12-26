@@ -1,0 +1,21 @@
+name: Check redesign
+on:
+  push:
+    branches: [redesign/cartoon-studio]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify standalone page and isolated storage
+        run: |
+          test -s index.html
+          grep -Fq "key: 'maestro-cartoon-v1'" index.html
+          grep -Fq '</html>' index.html
