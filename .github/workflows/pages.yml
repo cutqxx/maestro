@@ -1,0 +1,51 @@
+name: Publish Maestro redesign
+on:
+  workflow_run:
+    workflows: ["Check redesign"]
+    branches: [redesign/cartoon-studio]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: maestro-redesign
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Copy the verified HTML without executing branch code
+        env:
+          CHECKED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -eu
+          git fetch --no-tags --depth=1 origin refs/heads/redesign/cartoon-studio
+          revision=$(git rev-parse FETCH_HEAD)
+          if [ -n "$CHECKED_SHA" ] && [ "$revision" != "$CHECKED_SHA" ]; then
+            echo "A newer redesign is awaiting its own check."
+            exit 0
+          fi
+          mkdir -p redesign
+          git show "$revision:index.html" > redesign/index.html
+          grep -Fq "key: 'maestro-cartoon-v1'" redesign/index.html
+          grep -Fq '</html>' redesign/index.html
+          git add -- redesign/index.html
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Publish redesign from $revision" -- redesign/index.html
+            git push origin HEAD:main
+          fi
+      # Pushes with GITHUB_TOKEN do not start a branch-based Pages build.
+      - name: Request a Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
