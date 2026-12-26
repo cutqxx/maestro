@@ -8,7 +8,6 @@ const NAMES_RU = ['До','До♯','Ре','Ре♯','Ми','Фа','Фа♯','С�
 const NAMES_EN_FLAT = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
 const NAMES_RU_FLAT = ['До','Ре♭','Ре','Ми♭','Ми','Фа','Соль♭','Соль','Ля♭','Ля','Си♭','Си'];
 const isBlack = m => [1,3,6,8,10].includes(((m % 12) + 12) % 12);
-const COL = { R: '#4fb8f0', L: '#f5a54a', ok: '#5ccf7a', bad: '#ef5a5a', free: '#9aa6c4', miss: '#7a3b3b' };
 const WIN_SEC = 0.2;
 
 function noteName(m, mode, withOct, flat) {
@@ -37,4 +36,4 @@ function parsePitch(s) {
   return (parseInt(m[3], 10) + 1) * 12 + v;
 }
 
-export { $, $$, clamp, STEP, isBlack, COL, WIN_SEC, noteName, plural, lowerBound, parsePitch };
+export { $, $$, clamp, STEP, isBlack, WIN_SEC, noteName, plural, lowerBound, parsePitch };

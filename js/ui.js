@@ -53,7 +53,7 @@ const ui = {
         const del = document.createElement('button'); del.className = 'del'; del.textContent = '✕'; del.title = 'Удалить';
         del.onclick = e => {
           e.stopPropagation();
-          if (!del.dataset.armed) { del.dataset.armed = '1'; del.textContent = 'Удалить?'; del.style.width = 'auto'; del.style.color = '#a00'; setTimeout(() => { del.dataset.armed = ''; del.textContent = '✕'; del.style.color = ''; }, 2500); return; }
+          if (!del.dataset.armed) { del.dataset.armed = '1'; del.textContent = 'Удалить?'; del.style.width = 'auto'; del.style.color = 'var(--danger)'; setTimeout(() => { del.dataset.armed = ''; del.textContent = '✕'; del.style.color = ''; }, 2500); return; }
           store.data.imported = store.data.imported.filter(d => d.id !== s.id);
           delete store.data.progress[s.id]; store.save(); loadSongs(); this.renderLibrary();
         };
