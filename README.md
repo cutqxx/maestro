@@ -29,4 +29,12 @@
 - `js/ui.js`, `art.js`, `controls.js` — экраны, иллюстрации и события.
 - `js/storage.js`, `utils.js` — сохранения и вспомогательные функции.
 
-Основная версия публикуется из корня main. После обновления ветки `redesign/cartoon-studio` GitHub Actions проверяет модули и публикует `index.html`, `css/`, `js/` и `fonts/` в каталоге `redesign/` ветки `main`. Копия обновляется автоматически. Для экспериментов используйте ветку редизайна.
+## Тестовые версии на GitHub Pages
+
+[Список веток](https://cutqxx.github.io/maestro/preview/) · [Основная версия](https://cutqxx.github.io/maestro/)
+
+Создайте ветку от актуальной `main`, сохраните изменения и отправьте ветку в GitHub. Например, после `git push -u origin feature/sheet-practice` тестовая версия доступна по адресу https://cutqxx.github.io/maestro/preview/feature/sheet-practice/. После следующего push ссылка останется той же. В списке веток у ссылок есть параметр версии для обновления кеша.
+
+Публикация проходит в два этапа. Сначала выполняется Check Maestro preview, затем Publish Maestro and previews собирает сайт из файлов `main` и актуальных веток. Код тестовых веток в `main` не копируется. Удаление ветки обновляет список. Для старых веток без проверки можно запустить [Publish Maestro and previews](https://github.com/cutqxx/maestro/actions/workflows/pages.yml) вручную с `main`. Ветка `redesign/cartoon-studio` сохраняет адрес [redesign/](https://cutqxx.github.io/maestro/redesign/).
+
+Превью публичные. Публикуются только `index.html`, `css/`, `js/` и `fonts/` из этого репозитория. Тестовые версии используют отдельные ключи сохранения. Все версии работают на одном домене, поэтому публикуйте только доверенные изменения. Ветки из форков не используются.
