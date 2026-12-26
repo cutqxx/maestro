@@ -1,5 +1,3 @@
-import { BUILTIN_SONGS } from './songs.js';
-
 const sleeves = [
   ['#ff8fab','#ff708c','#ffb560','#ffdf87',
   `<path d="M32 55Q57 27 55 10Q69 28 69 58" fill="none" stroke-width="4"/>
@@ -25,13 +23,34 @@ const sleeves = [
    <path fill="#ff5577" d="M48 47C34 28 13 51 48 69C87 44 57 31 48 47Z"/></g>
    <path d="M15 6l6 8M31 3v8M85 9l-5 9" fill="none"/>`]
 ];
-function jacket(s) {
-  const index = BUILTIN_SONGS.findIndex(d=>d.id===s.id);
+// Keep the original illustrations for personal imports, independent of library order.
+const covers = {
+  'bad-habit': sleeves[0][4],
+  'jingle-bells': `<g transform="rotate(14 50 50)">
+    <circle cx="50" cy="15" r="9" fill="#ffce44"/><circle cx="50" cy="15" r="3" fill="#fff0b8"/>
+    <circle cx="50" cy="78" r="12" fill="#f18b36"/>
+    <path d="M14 69Q24 63 25 45C27 9 73 9 75 45Q76 62 86 69Z" fill="#ffcf46"/>
+    <rect x="10" y="67" width="80" height="12" rx="6" fill="#ffab38"/>
+    <path d="M35 46Q35 36 44 32" stroke="#fff6d0" stroke-width="6"/>
+    <path d="M14 31L6 24M27 19L23 10M84 33L93 27"/></g>`,
+  'we-wish-you-a-merry-christmas': `<path fill="#5cbfa1" d="M48 64Q46 42 25 43Q27 28 8 15Q29 19 37 8Q43 26 60 23Q51 39 48 64Z"/>
+    <path fill="#91d079" d="M43 59Q65 59 67 40Q80 44 93 29Q86 46 95 58Q77 61 78 78Q59 66 43 59Z"/>
+    <path d="M48 58L30 25M54 58L79 48"/>
+    <circle cx="34" cy="55" r="14" fill="#ff6279"/><circle cx="53" cy="70" r="14" fill="#f94166"/>
+    <circle cx="25" cy="78" r="14" fill="#f54f57"/><path d="M29 51l2-2M47 67l2-2M19 75l2-2" stroke="#fff4dd" stroke-width="5"/>`,
+  'brass-fanfare': `<g transform="rotate(-22 50 50)">
+    <path fill="#ffbc48" fill-rule="evenodd" d="M31 44H59A16 16 0 0 1 59 76H31A16 16 0 0 1 31 44M31 54A6 6 0 0 0 31 66H59A6 6 0 0 0 59 54Z"/>
+    <path fill="#ffda58" d="M7 43H54Q72 43 85 25V71Q72 53 54 53H7Z"/>
+    <rect x="82" y="21" width="9" height="54" rx="4" fill="#ff9741"/>
+    <path d="M9 39v18M31 38v19M42 38v19M53 38v19M28 37h6M39 37h6M50 37h6" stroke-width="4"/>
+    <path d="M63 32l2-10M71 34l7-8"/></g>`,
+  'ode-to-joy-op125': sleeves[2][4]
+};
+
+function sticker(s) {
   const hash = Array.from(String(s.id)).reduce((a,b)=>(a*31+b.charCodeAt(0))>>>0,0);
-  return sleeves[index<0 ? hash%4 : index];
-}
-function sticker(s){
-  return `<svg aria-hidden="true" viewBox="0 0 100 98" fill="none" stroke="#40212b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${jacket(s)[4]}</svg>`;
+  const art = (s.builtin && covers[s.id]) || sleeves[hash % sleeves.length][4];
+  return `<svg aria-hidden="true" viewBox="0 0 100 98" fill="none" stroke="#40212b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${art}</svg>`;
 }
 
 export { sticker };

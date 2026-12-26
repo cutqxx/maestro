@@ -25,8 +25,23 @@ function voices(events) {
   return lines;
 }
 
-function writeVoice(line, start, end, voice, staff, flats) {
-  let xml = '', t = start;
+// Only built-in arrangements carry these printed markings. They add no MIDI events.
+function directions(print, k) {
+  let xml = '';
+  const chord = print?.harmony?.[k];
+  if (chord) {
+    const kind = chord.endsWith('7') ? 'dominant' : 'major';
+    xml += `<harmony><root><root-step>${chord[0]}</root-step></root><kind>${kind}</kind></harmony>`;
+  }
+  const dynamic = print?.dynamics?.[k], wedge = print?.wedges?.[k];
+  const below = mark => `<direction placement="below"><direction-type>${mark}</direction-type><staff>1</staff></direction>`;
+  if (dynamic) xml += below(`<dynamics><${dynamic}/></dynamics>`);
+  if (wedge) xml += below(`<wedge type="${wedge}"/>`);
+  return xml;
+}
+
+function writeVoice(line, start, end, voice, staff, flats, staccato, lyrics) {
+  let xml = '', t = start, syllable = 0;
   function span(to, notes) {
     while (t < to) {
       const [length, type] = values.find(([d]) =>
@@ -37,10 +52,19 @@ function writeVoice(line, start, end, voice, staff, flats) {
         if (n && n.from < t) ties.push('stop');
         if (n && n.to > t + length) ties.push('start');
         const marks = tag => ties.map(x => `<${tag} type="${x}"/>`).join('');
+        let notations = marks('tied'), lyric = '';
+        if (n && i === 0 && n.from === t) {
+          if (staccato) notations += '<articulations><staccato/></articulations>';
+          if (lyrics) {
+            const word = lyrics[syllable++];
+            const part = word.endsWith('-') ? 'begin' : lyrics[syllable-2]?.endsWith('-') ? 'end' : 'single';
+            lyric = `<lyric><syllabic>${part}</syllabic><text>${word.replace(/-$/, '')}</text></lyric>`;
+          }
+        }
         xml += '<note>' + (i ? '<chord/>' : '') + (n ? pitch(n.midi, flats) : '<rest/>') +
           `<duration>${length}</duration>` + marks('tie') +
           `<voice>${voice}</voice><type>${type}</type>${dot}<staff>${staff}</staff>` +
-          (ties.length ? '<notations>' + marks('tied') + '</notations>' : '') + '</note>';
+          (notations ? '<notations>' + notations + '</notations>' : '') + lyric + '</note>';
       }
       t += length;
     }
@@ -80,15 +104,19 @@ export function toMusicXML(song) {
     const { k, start, end } = bar;
     xml += `<measure number="${k}"${k ? '' : ' implicit="yes"'}>`;
     if (bar === bars[0]) xml += `<attributes><divisions>8</divisions><key><fifths>${song.fifths}</fifths></key>
-      <time><beats>${beats}</beats><beat-type>${unit}</beat-type></time><staves>2</staves>
+      <time${song.print?.commonTime ? ' symbol="common"' : ''}><beats>${beats}</beats><beat-type>${unit}</beat-type></time><staves>2</staves>
       <clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>`;
+    xml += directions(song.print, k);
     let voice = 0;
     for (const hand of ['R', 'L']) {
       for (const line of voices(bar[hand].sort((a,b) => a.start - b.start))) {
         if (voice) xml += `<backup><duration>${end - start}</duration></backup>`;
-        xml += writeVoice(line, start, end, ++voice, hand === 'R' ? 1 : 2, song.flats);
+        const staccato = song.print?.staccato?.[hand]?.includes(k);
+        const lyrics = hand === 'R' && song.print?.lyrics?.[k]?.split(' ');
+        xml += writeVoice(line, start, end, ++voice, hand === 'R' ? 1 : 2, song.flats, staccato, lyrics);
       }
     }
+    if (song.builtin && k === song.measures) xml += '<barline location="right"><bar-style>light-heavy</bar-style></barline>';
     xml += '</measure>';
   }
   return xml + '</part></score-partwise>';

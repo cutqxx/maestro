@@ -184,7 +184,7 @@ function indexScore(os, original) {
     m.points = [...times].sort((a,b)=>a[0]-b[0]);
   }
   for (const row of rows) {
-    row.top -= 10;
+    row.top -= song.print?.harmony ? 24 : 10;
     if (S.sheetLabels !== 'none') {
       row.top -= 27;
       row.bottom += 40;

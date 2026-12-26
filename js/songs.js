@@ -62,25 +62,61 @@ const BUILTIN_SONGS = [
             Db3/8 r/8 r/4 r/4 G2/8 r/8`
   },
   {
-    id: 'c-major-scale', title: 'Гамма до мажор', composer: 'Разминка', bpm: 80, time: '4/4',
-    right: `C4/4 D4 E4 F4 | G4 A4 B4 C5 | B4 A4 G4 F4 | E4 D4 C4/2`,
-    left:  `C3/4 D3 E3 F3 | G3 A3 B3 C4 | B3 A3 G3 F3 | E3 D3 C3/2`
+    id: 'jingle-bells', title: 'Jingle Bells', composer: 'J. S. Pierpont · арр. Peter Edvinsson', bpm: 100, time: '4/4',
+    print: {
+      commonTime: true,
+      harmony: { 1:'C', 5:'F', 6:'C', 7:'D7', 8:'G7', 9:'C', 13:'F', 14:'C', 15:'G7', 16:'C' }
+    },
+    right: `E4/4 E4 E4/2 | E4/4 E4 E4/2 | E4/4 G4 C4 D4 | E4/1 |
+            F4/4 F4 F4 F4 | F4 E4 E4 E4 | E4 D4 D4 E4 | D4/2 G4 |
+            E4/4 E4 E4/2 | E4/4 E4 E4/2 | E4/4 G4 C4 D4 | E4/1 |
+            F4/4 F4 F4 F4 | F4 E4 E4 E4 | G4 G4 F4 D4 | C4/1`,
+    left:  `C3/1 | C3 | C3 | C3 | F3 | C3 | D3 | G3 |
+            C3 | C3 | C3 | C3 | F3 | C3 | G3 | C3`
   },
   {
-    id: 'ode-to-joy', title: 'Ода к радости', composer: 'Л. ван Бетховен', bpm: 100, time: '4/4',
-    right: `E4/4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | E4/4. D4/8 D4/2 |
-            E4/4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4/4. C4/8 C4/2 |
-            D4/4 D4 E4 C4 | D4 E4/8 F4 E4/4 C4 | D4 E4/8 F4 E4/4 D4 | C4 D4 G3/2 |
-            E4/4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4/4. C4/8 C4/2`,
-    left:  `C3/1 | G2 | C3 | G2 | C3 | G2 | C3 | G2/2 C3 |
-            G2/1 | G2/2 C3 | G2/1 | C3/2 G2 | C3/1 | G2 | C3 | G2/2 C3`
+    id: 'we-wish-you-a-merry-christmas', title: 'We Wish You a Merry Christmas',
+    composer: 'Народная · арр. Christopher Pennington', bpm: 96, time: '3/4', pickup: 1, fifths: -1,
+    // Syllables by measure, starting with the pickup.
+    print: {
+      lyrics: ['We', 'wish you a mer- ry', 'Christ- mas, we', 'wish you a mer- ry', 'Christ- mas, we',
+        'wish you a mer- ry', 'Christ- mas, and a', 'hap- py new', 'year! Glad', 'tid- ings we',
+        'bring, to', 'you and your', 'kin, we', 'wish you a mer- ry', 'Christ- mas, and a',
+        'hap- py new', 'year!']
+    },
+    right: `C4/4 |
+            F4/4 F4/8 G4 F4 E4 | D4/4 D4 D4 | G4/4 G4/8 A4 G4 F4 | E4/4 C4 C4 |
+            A4/4 A4/8 Bb4 A4 G4 | F4/4 D4 C4/8 C4 | D4/4 G4 E4 | F4/2 C4/4 | F4/4 F4 F4 |
+            E4/2 E4/4 | F4/4 E4 D4 | C4/2 G4/4 | A4/4 G4/8 G4 F4 F4 | C5/4 C4 C4/8 C4 |
+            D4/4 G4 E4 | F4/2 r/4`,
+    left:  `r/4 |
+            F3/2. | Bb3 | G3 | C3 |
+            G3/2. | D3 | Bb3/2 C3/4 | F3/2. | F3 |
+            C3/2. | G3 | C3 | F3 | C3 |
+            Bb3/2 C3/4 | F3/2.`
   },
   {
-    id: 'fur-elise', title: 'К Элизе (начало)', composer: 'Л. ван Бетховен', bpm: 60, time: '3/8', pickup: 0.5,
-    right: `E5/16 D#5 | E5 D#5 E5 B4 D5 C5 | A4/8 r/16 C4 E4 A4 | B4/8 r/16 E4 G#4 B4 | C5/8 r/16 E4 E5 D#5 |
-            E5 D#5 E5 B4 D5 C5 | A4/8 r/16 C4 E4 A4 | B4/8 r/16 E4 C5 B4 | A4/4 r/8`,
-    left:  `r/8 | r/4. | A2/16 E3 A3 r/16 r/8 | E2/16 E3 G#3 r/16 r/8 | A2/16 E3 A3 r/16 r/8 |
-            r/4. | A2/16 E3 A3 r/16 r/8 | E2/16 E3 G#3 r/16 r/8 | A2/16 E3 A3 r/16 r/8`
+    id: 'brass-fanfare', title: 'Brass Fanfare', composer: 'Phillip Keveren', bpm: 110, time: '4/4',
+    print: {
+      dynamics: { 1:'f', 5:'mf', 9:'f', 11:'ff' },
+      wedges: { 5:'crescendo', 8:'stop', 10:'crescendo', 11:'stop' },
+      staccato: { L:[2, 4], R:[9, 10] }
+    },
+    right: `C4/4 D4 E4 F4 | G4/1 | C4/4 D4 E4 F4 | G4/1 |
+            r/1 | r/1 | E4/4 C4 E4 C4 | D4/1 |
+            C4/4 C4+D4 C4+E4 C4+F4 | C4 C4+D4 C4+E4 C4+F4 | C4+G4/2 r/2 | C4+E4/2 r/2`,
+    left:  `r/1 | G3/4 F3+G3 E3+G3 D3+G3 | C3+G3/1 | G3/4 F3+G3 E3+G3 D3+G3 |
+            C3/2 G3 | F3/4 D3 F3 D3 | G3 E3 G3 E3 | F3/1 |
+            G3/1 | G3 | r/2 F3+G3/2 | C3+G3/2 r/2`
+  },
+  {
+    id: 'ode-to-joy-op125', title: 'Ode to Joy', composer: 'Ludwig van Beethoven · Симфония № 9', bpm: 100, time: '4/4',
+    right: `E4/4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | E4 D4 D4/2 |
+            E4/4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4 C4 C4/2 |
+            D4/4 D4 E4 C4 | D4 E4/8 F4 E4/4 C4 | D4 E4/8 F4 E4/4 D4 | C4 D4 r/2 |
+            E4/4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4 C4 C4/2`,
+    left:  `C3/1 | G3 | C3 | G3 | C3 | G3 | C3 | G3 |
+            G3 | G3 | G3 | r/2 G3/2 | C3/1 | G3 | C3 | G3/2 C3+E3+G3/2`
   }
 ];
 

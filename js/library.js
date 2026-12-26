@@ -9,7 +9,7 @@ const ICON = {
 };
 let SONGS = [];
 function loadSongs() {
-  SONGS = BUILTIN_SONGS.map(d => buildSong(Object.assign({ builtin: true }, d)))
+  SONGS = BUILTIN_SONGS.map(d => ({ ...buildSong(d), builtin: true, print: d.print }))
     .concat(store.data.imported.map(d => buildSong(d)).filter(s => !s.errors.length));
 }
 
