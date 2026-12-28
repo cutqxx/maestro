@@ -21,7 +21,7 @@ function loadRenderer() {
 }
 
 const paper = $('#paper'), frame = $('#paperWindow'), bars = $('#bars'), head = $('#readHead');
-let song, layout, revision = 0, measures = [], pages = [], page = 0;
+let song, layout, height, revision = 0, measures = [], rows = [], pages = [], page = 0;
 let selecting = false, anchor = null, lastPos, wasPlaying, source = '';
 
 function button(id, active) {
@@ -102,7 +102,8 @@ function showPage(index) {
   for (const m of measures) m.el.disabled = m.page !== page;
 }
 
-function paginate(rows, height) {
+function paginate() {
+  height = frame.clientHeight;
   pages = [];
   for (const [i,row] of rows.entries()) {
     const top = i ? (rows[i-1].bottom + row.top)/2 : Math.max(0,row.top-10);
@@ -117,10 +118,20 @@ function paginate(rows, height) {
   }
 }
 
+// Height does not affect the engraving, so only regroup systems into pages.
+function repaginate() {
+  const visible = pages[page].measures;
+  const current = measures[measureAt(song,Math.max(engine.pos, engine.countUntil)) - (song.pickup ? 0 : 1)];
+  const keep = visible.includes(current) ? current : visible[0];
+  paginate();
+  showPage(keep.page);
+}
+
 // OSMD positions are in staff spaces (10 SVG units). Timestamps use whole notes.
 function indexScore(os, original) {
   const unit = os.Zoom * 10;
-  const rows = [], fragment = document.createDocumentFragment();
+  rows = [];
+  const fragment = document.createDocumentFragment();
   const byPitch = new Map();
   for (const n of song.notes) {
     const key = n.hand + n.midi;
@@ -203,7 +214,7 @@ function indexScore(os, original) {
     }
   }
   bars.replaceChildren(fragment);
-  paginate(rows, frame.clientHeight);
+  paginate();
 }
 
 async function render(id) {
@@ -270,15 +281,17 @@ function positionCursor(m, t) {
 
 export function drawSheet() {
   if (!S.notation || !view.w) return;
-  const size = [view.w,view.h,S.sheetKeys ? view.kbH : 0,S.sheetZoom,S.sheetLabels].join('/');
+  const size = [view.w,S.sheetZoom,S.sheetLabels].join('/');
   if (song !== engine.song || layout !== size) {
     if (song !== engine.song) cancelSelection();
     song = engine.song;
     layout = size;
-    $('#notation').style.bottom = (S.sheetKeys ? view.kbH : 0)+'px';
     render(++revision);
   }
+  const bottom = (S.sheetKeys ? view.kbH : 0)+'px';
+  if ($('#notation').style.bottom !== bottom) $('#notation').style.bottom = bottom;
   if (!pages.length) return;
+  if (height !== frame.clientHeight) repaginate();
   const t = Math.max(engine.pos, engine.countUntil);
   const k = measureAt(song,t);
   const m = measures[k - (song.pickup ? 0 : 1)];

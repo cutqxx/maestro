@@ -74,6 +74,13 @@ const ui = {
     this.show('player');
     this.syncControls();
   },
+  updateMenu() {
+    $('#player').classList.toggle('compact', S.compactMenu);
+    const b = $('#menuToggle');
+    b.setAttribute('aria-expanded', String(!S.compactMenu));
+    b.setAttribute('aria-label', S.compactMenu ? 'Развернуть меню' : 'Свернуть меню');
+    b.title = b.getAttribute('aria-label');
+  },
   syncControls() {
     const s = engine.song;
     $$('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.mode));

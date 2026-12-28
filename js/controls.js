@@ -19,6 +19,8 @@ function bind() {
   });
 
   $('#backBtn').onclick = () => { engine.pause(); engine.saveTime(); ui.show('library'); };
+  $('#menuToggle').onclick = () => { S.compactMenu = !S.compactMenu; saveSettings(); ui.updateMenu(); };
+  ui.updateMenu();
   $('#playBtn').onclick = () => engine.toggle();
   $('#restartBtn').onclick = () => engine.restart();
 

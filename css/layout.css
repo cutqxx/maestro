@@ -105,3 +105,24 @@ body:has(#player.active):after{display:none}
  .controls>*{flex:none}
  #guide{font-size:14px}
 }
+
+/* Collapsible player menu */
+#menuToggle{position:relative;flex:none;display:grid;place-items:center;width:44px;height:30px;padding:0;pointer-events:auto;cursor:pointer;
+ background:var(--key-button);color:var(--on-accent);border:2px solid var(--ink);border-radius:9px}
+#menuToggle:after{content:"";position:absolute;inset:-9px -4px}
+#menuToggle svg{width:20px;height:20px}
+.compact #menuToggle svg{transform:rotate(180deg)}
+#player.compact.active{display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr)}
+#player.compact .topbar,#player.compact .controls>:not(#playBtn,#handSeg){display:none}
+#player.compact .controls,#player.compact .hud{padding-block:calc(5px + env(safe-area-inset-top)) 7px;border-bottom:3px solid var(--ink);background:var(--deck)}
+#player.compact .controls{flex-wrap:nowrap;overflow:visible;max-height:none;padding-inline:calc(12px + env(safe-area-inset-left)) 0}
+#player.compact .hud{min-width:0;padding-inline:12px calc(12px + env(safe-area-inset-right))}
+.hud div{flex:none;white-space:nowrap}
+#player.compact .play{width:46px;height:46px}
+#player.compact #menuToggle{height:44px}
+#player.compact .stage{grid-column:1/-1}
+#player.compact #guide,#player.compact #guide:before{color:var(--text)}
+@media(max-width:690px){
+ #player.compact .hud{justify-content:flex-end;padding-left:6px}
+ #player.compact :is(#hudAcc,#hudErr){display:none}
+}
